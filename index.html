@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YT Growth App</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Reset & Variables --- */
+        :root {
+            --primary: #6C63FF; /* Modern Purple */
+            --secondary: #3F3D56;
+            --bg-color: #F0F2F5;
+            --card-bg: #FFFFFF;
+            --gold: #FFD700;
+            --text-dark: #333333;
+            --text-light: #888888;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); display: flex; justify-content: center; min-height: 100vh; }
+
+        /* --- Mobile App Container --- */
+        .app-container {
+            width: 100%; max-width: 414px; background: var(--card-bg);
+            min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative; display: flex; flex-direction: column;
+        }
+
+        /* --- Header Section (Hidden on Login) --- */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px 30px;
+            border-bottom-left-radius: 30px; border-bottom-right-radius: 30px;
+            color: white; box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+            display: none; /* শুরুতে লুকানো থাকবে */
+            transition: 0.3s;
+        }
+
+        .header-top { display: flex; align-items: center; margin-bottom: 5px; }
+        .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 12px; border-radius: 12px; margin-right: 15px; cursor: pointer; display: none; font-size: 18px; }
+        .header h1 { font-size: 24px; font-weight: 700; }
+        /* ইমেইল দেখানোর জন্য স্টাইল */
+        .header p { font-size: 13px; opacity: 0.9; font-weight: 400; background: rgba(0,0,0,0.1); padding: 4px 10px; border-radius: 20px; display: inline-block; margin-top: 5px; }
+
+        /* --- Content Area --- */
+        .content { flex: 1; padding: 20px; overflow-y: auto; }
+
+        /* --- Sections Animation --- */
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- LOGIN PAGE STYLES (NEW) --- */
+        .login-wrapper {
+            height: 90vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .login-logo { font-size: 50px; margin-bottom: 15px; }
+        .login-title { font-size: 26px; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+        .login-desc { font-size: 14px; color: var(--text-light); margin-bottom: 40px; }
+        
+        .input-group { width: 100%; text-align: left; margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--secondary); margin-bottom: 5px; margin-left: 5px; }
+        .custom-input {
+            width: 100%; padding: 16px; border-radius: 15px; border: 1px solid #eee;
+            background: #F8F9FA; font-size: 15px; color: #333; transition: 0.3s; outline: none;
+        }
+        .custom-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 4px 15px rgba(108, 99, 255, 0.1); }
+        
+        .login-btn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 15px; font-size: 16px; font-weight: 600;
+            cursor: pointer; box-shadow: 0 5px 20px rgba(118, 75, 162, 0.4); transition: 0.2s;
+        }
+        .login-btn:active { transform: scale(0.98); }
+
+        /* --- Dashboard Cards --- */
+        .menu-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 10px; }
+        .menu-card { display: flex; align-items: center; background: white; padding: 15px; border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #f0f0f0; transition: 0.2s; }
+        .menu-card:active { transform: scale(0.98); }
+        .icon-box { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-right: 15px; }
+        .icon-sub { background: #E3F2FD; color: #1565C0; }
+        .icon-buy { background: #E8F5E9; color: #2E7D32; }
+        .icon-sell { background: #FCE4EC; color: #C2185B; }
+        .card-info h3 { font-size: 16px; color: var(--text-dark); }
+        .card-info p { font-size: 12px; color: var(--text-light); }
+        .arrow { margin-left: auto; color: #ccc; }
+
+        /* --- Pricing Card --- */
+        .price-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); position: relative; border: 2px solid transparent; }
+        .price-card.popular { border-color: var(--gold); background: linear-gradient(to bottom right, #fff, #fffdf0); }
+        .badge { position: absolute; top: 0; right: 0; background: var(--gold); color: #000; font-size: 10px; font-weight: 700; padding: 5px 12px; border-bottom-left-radius: 12px; }
+        .pkg-name { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .pkg-price { font-size: 26px; font-weight: 700; color: var(--primary); margin: 5px 0; }
+        .buy-btn { width: 100%; padding: 14px; background: var(--text-dark); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .buy-btn.gold-btn { background: linear-gradient(to right, #FFD700, #FFC107); color: #000; }
+
+        /* --- Modal --- */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: flex-end; }
+        .modal-box { background: white; width: 100%; max-width: 414px; padding: 30px 25px; border-top-left-radius: 25px; border-top-right-radius: 25px; text-align: center; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .upi-btn { width: 100%; background: #2196F3; color: white; padding: 15px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 15px; }
+        .cancel-btn { margin-top: 15px; background: none; border: none; color: #999; text-decoration: underline; cursor: pointer; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- HEADER (লগইন করার পর দেখা যাবে) -->
+    <div class="header" id="mainHeader">
+        <div class="header-top">
+            <button class="back-btn" id="backBtn" onclick="goHome()">❮</button>
+            <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <!-- এখানে ইমেইল দেখানো হবে -->
+        <p id="userEmailDisplay">Welcome, Guest</p>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+
+        <!-- 0. LOGIN SECTION (Default Active) -->
+        <div id="loginSection" class="section active">
+            <div class="login-wrapper">
+                <div class="login-logo">🔒</div>
+                <h2 class="login-title">Creator Login</h2>
+                <p class="login-desc">Enter your YouTube email to continue</p>
+
+                <div class="input-group">
+                    <label>Channel Email</label>
+                    <input type="email" id="emailInput" class="custom-input" placeholder="channel@gmail.com">
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="passInput" class="custom-input" placeholder="••••••••">
+                </div>
+
+                <button class="login-btn" onclick="handleLogin()">Login to Dashboard</button>
+                <p style="margin-top: 20px; font-size: 12px; color: #999;">Secure Login System</p>
+            </div>
+        </div>
+
+        <!-- 1. HOME SECTION (Dashboard) -->
+        <div id="homeSection" class="section">
+            <div class="menu-grid">
+                <!-- Sub4Sub -->
+                <div class="menu-card" onclick="alert('Sub4Sub feature is coming soon!')">
+                    <div class="icon-box icon-sub">🔄</div>
+                    <div class="card-info">
+                        <h3>Sub4Sub</h3>
+                        <p>Exchange subscribers</p>
+                    </div>
+                    <div class="arrow">❯</div>
+                </div>
+
+                <!-- Buy Subscribers -->
+                <div class="menu-card" onclick="goToBuyPage()">
+                    <div class="icon-box icon-buy">🚀</div>
+                    <div class="card-info">
+                        <h3>Buy Subscribers</h3>
+                        <p>Get Real YouTube Subs</p>
+                    </div>
+                    <div class="arrow">❯</div>
+                </div>
+
+                <!-- Sell Services -->
+                <div class="menu-card" onclick="alert('Reseller Panel coming soon!')">
+                    <div class="icon-box icon-sell">💰</div>
+                    <div class="card-info">
+                        <h3>Sell Services</h3>
+                        <p>Join as a reseller</p>
+                    </div>
+                    <div class="arrow">❯</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. BUY SUBSCRIBERS SECTION -->
+        <div id="buySection" class="section">
+            <p style="margin-bottom: 20px; font-weight: 600; color: #555;">Choose your plan:</p>
+
+            <div class="price-card">
+                <div class="pkg-name">Silver Plan</div>
+                <div class="pkg-price">₹450</div>
+                <p style="font-size:12px; color:#666; margin-bottom:10px;">✅ 500 Subscribers<br>✅ Real Accounts</p>
+                <button class="buy-btn" onclick="openPaymentModal('Silver Plan (500 Subs)', '450')">Buy Now</button>
+            </div>
+
+            <div class="price-card popular">
+                <div class="badge">Most Popular</div>
+                <div class="pkg-name">Gold Plan</div>
+                <div class="pkg-price">₹800</div>
+                <p style="font-size:12px; color:#666; margin-bottom:10px;">✅ <b>1000 Subscribers</b><br>✅ Monetization Ready</p>
+                <button class="buy-btn gold-btn" onclick="openPaymentModal('Gold Plan (1000 Subs)', '800')">Buy Now</button>
+            </div>
+
+            <div class="price-card">
+                <div class="pkg-name">Diamond Plan</div>
+                <div class="pkg-price">₹1500</div>
+                <p style="font-size:12px; color:#666; margin-bottom:10px;">✅ 2000 Subscribers<br>✅ Fast Delivery</p>
+                <button class="buy-btn" onclick="openPaymentModal('Diamond Plan (2000 Subs)', '1500')">Buy Now</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3 style="margin-bottom:5px;">Confirm Order</h3>
+        <p style="font-size:13px; color:#777; margin-bottom:15px;">Pay to start your order</p>
+        
+        <div style="background:#f8f9fa; padding:15px; border-radius:10px; text-align:left; margin-bottom:15px;">
+            <p style="font-size:14px; color:#555;">Package: <b id="modalItem">--</b></p>
+            <p style="font-size:18px; color:#6C63FF; font-weight:700; margin-top:5px;">Total: <span id="modalPrice">₹0</span></p>
+        </div>
+
+        <button class="upi-btn" onclick="payWithUPI()">📲 Pay via UPI App</button>
+        <button class="cancel-btn" onclick="closeModal()">Cancel Transaction</button>
+    </div>
+</div>
+
+<script>
+    /* --- DATA & VARIABLES --- */
+    const upiID = "shitulofficial@ybl";  
+    const merchantName = "Shitul Official"; 
+    
+    let selectedAmount = 0;
+    let selectedPackage = "";
+    let currentUserEmail = ""; // এখানে ইমেইল স্টোর হবে
+
+    /* --- DOM ELEMENTS --- */
+    const loginSec = document.getElementById('loginSection');
+    const homeSec = document.getElementById('homeSection');
+    const buySec = document.getElementById('buySection');
+    const mainHeader = document.getElementById('mainHeader');
+    const backBtn = document.getElementById('backBtn');
+    const emailDisplay = document.getElementById('userEmailDisplay');
+    const modal = document.getElementById('paymentModal');
+
+    /* --- LOGIN LOGIC --- */
+    function handleLogin() {
+        const email = document.getElementById('emailInput').value;
+        const pass = document.getElementById('passInput').value;
+
+        if(email === "" || pass === "") {
+            alert("Please enter both Email and Password.");
+            return;
+        }
+
+        // ইমেইল সেভ করা এবং হেডারে দেখানো
+        currentUserEmail = email;
+        emailDisplay.innerHTML = "Logged in as: <b>" + currentUserEmail + "</b>";
+
+        // পেজ পরিবর্তন
+        loginSec.classList.remove('active');
+        homeSec.classList.add('active');
+        mainHeader.style.display = 'block'; // হেডার দৃশ্যমান করা
+    }
+
+    /* --- NAVIGATION --- */
+    function goToBuyPage() {
+        homeSec.classList.remove('active');
+        buySec.classList.add('active');
+        backBtn.style.display = 'block';
+        document.getElementById('pageTitle').innerText = "Buy Subscribers";
+        // সাবটাইটেল লুকানো বা ছোট করা যেতে পারে, তবে ইমেইল রাখা ভালো
+        emailDisplay.style.opacity = "0.7"; 
+    }
+
+    function goHome() {
+        buySec.classList.remove('active');
+        homeSec.classList.add('active');
+        backBtn.style.display = 'none';
+        document.getElementById('pageTitle').innerText = "Dashboard";
+        emailDisplay.style.opacity = "1";
+    }
+
+    /* --- PAYMENT LOGIC --- */
+    function openPaymentModal(pkgName, price) {
+        selectedPackage = pkgName;
+        selectedAmount = price;
+        document.getElementById('modalItem').innerText = pkgName;
+        document.getElementById('modalPrice').innerText = "₹" + price;
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    function payWithUPI() {
+        // ইমেইলটা নোট হিসেবে পাঠানো যেতে পারে (অপশনাল)
+        const note = `Order by ${currentUserEmail} for ${selectedPackage}`;
+        
+        const upiLink = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(merchantName)}&am=${selectedAmount}&cu=INR&tn=${encodeURIComponent(note)}`;
+        window.location.href = upiLink;
+
+        setTimeout(() => { closeModal(); }, 3000);
+    }
+</script>
+
+</body>
+</html>
